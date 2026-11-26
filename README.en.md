@@ -14,7 +14,22 @@ Turns Markdown into a plain Korean document file (HWPX) (`on_write`), and finds 
 
 This repository holds only the setup guide and configuration files (there is no web page here — to use a screen, open the [On 문서 web editor](https://onmunseo.kr/app/)). The engine and server code of the service are not public. The service and its tools speak Korean.
 
-**Jump to:** [Why](#in-short--why-use-it) · [Tools](#what-it-does) · [Connect](#connect) · [Examples](#examples) · [Measured results](#measured-results) · [Guest and key](#guest-and-key) · [Safety](#safety) · [Good to know](#good-to-know)
+## Comparing with other tools
+
+Measured by us on the same documents with the same scorer — not an official ranking. Versions, conditions and definitions are in the [benchmark notes](https://github.com/on-munseo/on-munseo.github.io/blob/main/docs/benchmark.md) (Korean).
+
+| Same conditions as HWP editors/engines (rhwp family) | On 한글엔진 2.2.1 | Base engine rhwp v0.9.0 |
+|---|---|---|
+| 1,470 complex public documents — same page count as the Hancom PDF | 1,454 | 1,410 |
+| Same — documents with some text missing | 130 | 229 |
+| Same — documents with heading-size text missing | 1 | 55 |
+
+- On 한글엔진 is our set of fixes on top of the open-source engine rhwp (MIT) (same measurer, Windows PC, 2026-11-22~23).
+- Opening 6,821 public documents, saving them as HWPX and reopening them: 0 save failures, 0 hangs (58 could not be opened — passwords, broken old files, etc., 2026-11-19).
+- Government-style files made with `on_write_gov` scored 100 on all 30 of our tasks when opened in Hancom Office Hangul 2024 (2026-11-25 — see [On 공문서 쓰기](https://github.com/on-munseo/on-gov)).
+- **Where documents go:** documents sent to this address are processed only in memory on the On 문서 server (a data centre in Korea) and discarded afterwards; they are not sent to any outside AI company. Send only public documents or your own to this server-side address; handle internal documents of your organisation with the browser-only features of the [web editor](https://onmunseo.kr/app/) (open, edit and save HWP/HWPX, the pre-approval check, masking personal data) — attachment text extraction, OCR and HWPX creation in the web editor still go through the server.
+
+**Jump to:** [Comparing](#comparing-with-other-tools) · [Why](#in-short--why-use-it) · [Tools](#what-it-does) · [Connect](#connect) · [Examples](#examples) · [Measured results](#measured-results) · [Guest and key](#guest-and-key) · [Safety](#safety) · [Good to know](#good-to-know)
 
 ## In short — why use it
 
@@ -99,6 +114,17 @@ To send a key as a header, append `"--header", "Authorization:${ON_AUTH}"` to `"
 
 - ChatGPT receives a separate pass instead of your key (same permissions and daily quota). Revoking the key blocks the pass at once.
 - Passing a file attached in the chat is not supported yet. Upload the file on On 문서 “자료 올리기” ([onmunseo.kr/start](https://onmunseo.kr/start)) and pass the 15-minute link; paste text directly.
+
+### Codex
+
+Without a key, add two lines to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.on-hwpx]
+url = "https://onmunseo.kr/mcp/hwpx"
+```
+
+- `codex mcp add` opens the On 문서 sign-in window right away. With a key, enter it there; without one, close it (Ctrl-C) and use the two lines above.
 
 ### Cursor
 
@@ -209,7 +235,7 @@ Weak spots: some text still goes missing — in 130 of the 1,470 complex documen
 |---|---|---|
 | How to connect | Add the URL with no authentication | Enter the key on the On 문서 sign-in page (OAuth), or send `Authorization: Bearer <key>` |
 | Tools at this endpoint | 3 | 8 |
-| Daily quota | 50 calls a day and 6 a minute per internet address (IP), counted across all On 문서 endpoints and the web editor. When the shared guest quota for the day runs out, guest access closes until midnight Korea time | A daily quota and concurrency limit set per key |
+| Daily quota | 50 calls a day and 6 a minute (the statute tools `law_`·`med_` have their own 100 a day and 20 a minute) per internet address (IP), counted across all On 문서 endpoints and the web editor. When the shared guest quota for the day runs out, guest access closes until midnight Korea time | A daily quota and concurrency limit set per key |
 | Size | 6 MB per request (base64 included) | 25 MB per file |
 | Needs a key | — | `on_to_hwpx`, `on_pdf`, `on_pages`, `on_render_pages`, `on_stamp` |
 
@@ -221,7 +247,7 @@ Weak spots: some text still goes missing — in 130 of the 1,470 complex documen
 
 1. **Nothing is kept.** Documents and text you send are handled in server memory only and discarded when done. No document files are stored; the access log holds only the key alias, tool name, request size, time taken and success (no contents, no file names).
 2. **Rule-based, no AI.** Nothing that is not in the draft is added, and each file is read back and compared with the draft.
-3. **Send only public documents or your own.** Do not upload internal documents of your organisation. Documents with a written security marking (such as “대외비”, confidential) are not returned (except for keys specially allowed to).
+3. **Send only public documents or your own to this server-side address.** Handle internal documents of your organisation with the browser-only features of the [web editor](https://onmunseo.kr/app/) (open, edit and save HWP/HWPX, the pre-approval check, masking personal data). Documents with a written security marking (such as “대외비”, confidential) are not returned (except for keys specially allowed to).
 4. **Safety limits stay on.** Size limits against attacks such as zip bombs, and refusal of distribution-only documents, are never lifted for convenience.
 5. **Result files last 15 minutes.** Files are returned as links that work for 15 minutes.
 
@@ -252,7 +278,7 @@ Report security problems as described in [SECURITY.md](SECURITY.md).
 - **OAuth (sign-in page)** — You enter the key on the On 문서 sign-in page when connecting; the app receives a separate pass instead of the key.
 - **HWPX** — The XML format of Korean Hangul documents (KS X 6101 OWPML); .hwp is the older format.
 - **base64** — A way of writing a file as text, used to put a file inside JSON.
-- **Upload link (15 minutes)** — Uploading a file on the On 문서 web ([onmunseo.kr/start](https://onmunseo.kr/start)) gives a link that works for 15 minutes; pass it as `file_url` from AI chats that cannot send files.
+- **Upload link (15 minutes)** — Uploading a file on the On 문서 web ([onmunseo.kr/start](https://onmunseo.kr/start)) gives a link that works for 15 minutes; pass it as `file_url` from AI chats that cannot send files. AI tools that can run commands (Claude Code and others) can upload with one line, `curl -s --data-binary @file -H "x-file-name: name" https://onmunseo.kr/api/drop`, and get the same link (`url`) — faster than base64, and uploads do not count against the daily quota.
 - **Field (누름틀)** — A fill-in box built into an HWP form; `on_fields` finds it with its name.
 - **Page image** — One page of the document drawn as a PNG, so the AI can see the layout.
 
