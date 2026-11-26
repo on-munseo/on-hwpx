@@ -10,6 +10,34 @@ A remote MCP server that writes Korean HWPX files from Markdown, fills HWP/HWPX 
 
 </div>
 
+<!-- ai-install -->
+## For AI assistants — installing this repository
+
+Nothing to download or build: register the remote MCP server `https://onmunseo.kr/mcp/hwpx` in the user's AI tool at **user scope**. **No key or sign-in is needed** — skip the sign-in step and the tools work as a guest. Run only the line for the tool in use.
+
+- **Claude Code**
+  ```bash
+  claude mcp add --transport http -s user on-hwpx https://onmunseo.kr/mcp/hwpx
+  ```
+- **Codex** — append two lines to the config file (`~/.codex/config.toml`; skipped if already there). Do not use `codex mcp add --url` — it opens a browser sign-in window right away.
+  ```bash
+  C="${CODEX_HOME:-$HOME/.codex}"; mkdir -p "$C"; touch "$C/config.toml"; if ! (cd / && codex mcp get on-hwpx >/dev/null 2>&1); then if cp "$C/config.toml" "$C/config.toml.bak-on-hwpx"; then printf '\n[mcp_servers.on-hwpx]\nurl = "https://onmunseo.kr/mcp/hwpx"\n' >> "$C/config.toml"; (cd / && codex mcp get on-hwpx >/dev/null 2>&1) || { cp "$C/config.toml.bak-on-hwpx" "$C/config.toml"; echo "자동으로 더하지 못했습니다 — config.toml 에 손으로 더해 주세요"; }; else echo "백업을 만들지 못해 그만둡니다 — config.toml 은 그대로입니다"; fi; fi; (cd / && codex mcp get on-hwpx)
+  ```
+  On Windows, or where the `codex` command is not installed (IDE extension only), add the two lines `[mcp_servers.on-hwpx]` and `url = "https://onmunseo.kr/mcp/hwpx"` to the end of that file by hand (if the file already has a one-line `mcp_servers = { … }` table, add `on-hwpx = { url = "https://onmunseo.kr/mcp/hwpx" }` inside it instead).
+- **Cursor** — add one entry to `"mcpServers"` in `~/.cursor/mcp.json` (keep the other servers). For people: [Add to Cursor](https://cursor.com/install-mcp?name=on-hwpx&config=eyJ1cmwiOiJodHRwczovL29ubXVuc2VvLmtyL21jcC9od3B4In0%3D).
+  ```json
+  "on-hwpx": { "url": "https://onmunseo.kr/mcp/hwpx" }
+  ```
+- **VS Code** — for people: [Add to VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=on-hwpx&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fonmunseo.kr%2Fmcp%2Fhwpx%22%7D).
+  ```bash
+  code --add-mcp '{"name":"on-hwpx","type":"http","url":"https://onmunseo.kr/mcp/hwpx"}'
+  ```
+- **Claude Desktop · claude.ai** — done by the person in the app: Settings → Connectors → Add custom connector → name `On HWPX 만들기`, URL `https://onmunseo.kr/mcp/hwpx` → Connect.
+
+The tools do not attach to the conversation that registered them. When done, tell the user: "Restart the tool or open a new conversation to see the On HWPX 만들기 tools." If `claude mcp list` (Codex: `codex mcp list`) lists `on-hwpx`, it is registered. Full steps (Korean): [llms-install.md](llms-install.md)
+
+<!-- ai-install -->
+
 Turns Markdown into a plain Korean document file (HWPX) (`on_write`), and finds and fills the blanks of HWP/HWPX forms (`on_fields`, `on_fill`). With a key it also converts other documents to HWPX (`on_to_hwpx`), makes PDFs and page images with nearly the same page breaks as the Hancom word processor (`on_pdf`, `on_pages`, `on_render_pages`), and places a seal image on the “(인)” (seal) spot of a form (`on_stamp`). Output is HWPX only — if you need .hwp, open the HWPX in Hancom Hangul and use “Save As”. Government-style reports, plans and press releases are made by [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
 
 This repository holds only the setup guide and configuration files (there is no web page here — to use a screen, open the [On 문서 web editor](https://onmunseo.kr/app/)). The engine and server code of the service are not public. The service and its tools speak Korean.
