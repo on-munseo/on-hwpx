@@ -1,0 +1,279 @@
+<div align="center">
+
+# On HWPX 만들기 (on-hwpx)
+
+A remote MCP server that writes Korean HWPX files from Markdown, fills HWP/HWPX forms, and renders pages and PDFs
+
+[한국어](README.md) · **English**
+
+`https://onmunseo.kr/mcp/hwpx`
+
+</div>
+
+Turns Markdown into a plain Korean document file (HWPX) (`on_write`), and finds and fills the blanks of HWP/HWPX forms (`on_fields`, `on_fill`). With a key it also converts other documents to HWPX (`on_to_hwpx`), makes PDFs and page images with nearly the same page breaks as the Hancom word processor (`on_pdf`, `on_pages`, `on_render_pages`), and places a seal image on the “(인)” (seal) spot of a form (`on_stamp`). Output is HWPX only — if you need .hwp, open the HWPX in Hancom Hangul and use “Save As”. Government-style reports, plans and press releases are made by [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
+
+This repository holds only the setup guide and configuration files (there is no web page here — to use a screen, open the [On 문서 web editor](https://onmunseo.kr/app/)). The engine and server code of the service are not public. The service and its tools speak Korean.
+
+**Jump to:** [Why](#in-short--why-use-it) · [Tools](#what-it-does) · [Connect](#connect) · [Examples](#examples) · [Measured results](#measured-results) · [Guest and key](#guest-and-key) · [Safety](#safety) · [Good to know](#good-to-know)
+
+## In short — why use it
+
+| Common pain | With On HWPX 만들기 |
+|---|---|
+| An HWP file made by an AI will not open in Hancom, or opens as a blank page | The HWPX is written by the On 한글엔진 engine, then read back; the result includes `check` — whether the text and tables survived |
+| You fill in the blanks of a fixed form (application, register) by hand | `on_fields` finds the blanks (fields, labelled cells, date spots) and `on_fill` fills them — everything else stays as it was |
+| The AI cannot see how a Korean document looks | Page images with nearly the same page and line breaks as Hancom (`on_pages`, `on_render_pages`, key holders) |
+| You need a PDF on a PC without Hancom | `on_pdf` makes a PDF with selectable text and nearly the same page breaks (key holders) |
+
+**When you do not need it:** If you have the Hancom word processor and the document is short, writing it yourself is the most accurate. For report or plan styles, use [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
+
+## What it does
+
+| Tool | What it does | Guest |
+|---|---|---|
+| `on_write` | Markdown (headings, paragraphs, bold, bullets, numbering, Korean bullet style, tables, HTML tables, links, page breaks) to a plain HWPX. A draft that looks official is laid out in government style and marked `auto_style` (`plain: true` keeps it plain). Returns `check` (read-back comparison) and page count | yes |
+| `on_fields` | Finds the blanks of an HWP/HWPX form (fields, labelled cells, signature spots, date spots, check boxes) and lists their `key`s | yes |
+| `on_fill` | Fills a form with `values` (name: value) and `checks` (boxes to tick); everything else stays byte-for-byte; output is HWPX | yes |
+| `on_to_hwpx` | Old .hwp keeps its layout; PDF, Word, Excel, PowerPoint and .hml are rebuilt from the extracted text and tables | key |
+| `on_pdf` | A PDF with selectable text and nearly the same page and line breaks as Hancom | key |
+| `on_pages` | Chosen pages (up to 4) as PNG images | key |
+| `on_render_pages` | A page range such as “1-3,5” as PNG images, scale 0.5–1.5 | key |
+| `on_stamp` | Places a seal image (PNG, JPEG) on the “(인)” or “(서명 또는 인)” spot of a form | key |
+
+- The 3 guest tools were checked on 2026-11-26 by calling `tools/list` on the live server as a guest.
+- Markdown up to 300,000 characters, tables up to 1,000 rows and 50 columns; `on_fill` up to 500 values of 5,000 characters each. Download links last 15 minutes.
+
+## Connect
+
+**Claude Code** — one line in the terminal (`-s user` makes it available in every folder):
+
+```bash
+claude mcp add --transport http -s user on-hwpx https://onmunseo.kr/mcp/hwpx
+```
+
+**Claude Code plugin** — one line (Claude Code 2.1.275 or later):
+
+```bash
+claude plugin install on-hwpx --marketplace on-munseo/on-hwpx
+```
+
+In every app, the conversation in which you register the server does not get the tools yet. Restart the app once (Claude Code: `/exit`, then `claude`; VS Code: a new chat) or open a new conversation, and the tools are there from then on. Without a key, skip the sign-in step and use it as a guest.
+
+> To use all document tools and the law tools (On 근거) together, add `https://onmunseo.kr/mcp` instead of this bundle (recommended — [On 문서](https://github.com/on-munseo/on-munseo.github.io)). If you add both, the same tools appear twice.
+
+### Claude Code — more
+
+- With a key: in Claude Code open `/mcp` → `on-hwpx` → Authenticate, and the On 문서 sign-in page opens. Enter your key there.
+- To pass the key as a header: `claude mcp add --transport http -s user on-hwpx https://onmunseo.kr/mcp/hwpx --header "Authorization: Bearer <key>"`. This stores the key in `~/.claude.json`, so the sign-in page is the better way.
+- Two-step plugin install (older versions): `claude plugin marketplace add on-munseo/on-hwpx`, then `claude plugin install on-hwpx@on-hwpx`. In a Claude Code chat: `/plugin marketplace add on-munseo/on-hwpx` → `/plugin install on-hwpx@on-hwpx`.
+- Check: `claude mcp list` · remove: `claude mcp remove on-hwpx`.
+
+### claude.ai · Claude Desktop (connectors)
+
+Settings → Connectors → “Add custom connector”: name `On HWPX 만들기`, URL `https://onmunseo.kr/mcp/hwpx`, then Connect. With a key, enter it on the On 문서 sign-in page that opens; without one you are a guest. Menu names differ by plan and version, and some plans may not have this menu.
+
+To add it to Claude Desktop through the config file, use the `mcp-remote` bridge (needs Node.js). macOS `~/Library/Application Support/Claude/claude_desktop_config.json` · Windows `%APPDATA%\Claude\claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "on-hwpx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://onmunseo.kr/mcp/hwpx"
+      ]
+    }
+  }
+}
+```
+
+To send a key as a header, append `"--header", "Authorization:${ON_AUTH}"` to `"args"` and add `"env": { "ON_AUTH": "Bearer <key>" }` (no space after the colon, so Windows does not split the argument). Restart Claude Desktop after saving.
+
+### ChatGPT
+
+1. Settings → Apps & Connectors → Advanced settings: turn on Developer mode (wording may differ by version).
+2. Create a custom MCP server: name `On HWPX 만들기`, URL `https://onmunseo.kr/mcp/hwpx`, authentication “OAuth” if you have a key, otherwise “None”.
+3. Enter your key on the On 문서 sign-in page, then turn the connector on from the tools (+) menu of a chat.
+
+- ChatGPT receives a separate pass instead of your key (same permissions and daily quota). Revoking the key blocks the pass at once.
+- Passing a file attached in the chat is not supported yet. Upload the file on On 문서 “자료 올리기” ([onmunseo.kr/start](https://onmunseo.kr/start)) and pass the 15-minute link; paste text directly.
+
+### Cursor
+
+`~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` in a project:
+
+```json
+{
+  "mcpServers": {
+    "on-hwpx": {
+      "url": "https://onmunseo.kr/mcp/hwpx"
+    }
+  }
+}
+```
+
+If your Cursor version cannot sign in to remote MCP servers (OAuth), add `"headers": { "Authorization": "Bearer <key>" }` (the key is then stored in the file).
+
+### VS Code
+
+`.vscode/mcp.json` in the workspace:
+
+```json
+{
+  "servers": {
+    "on-hwpx": {
+      "type": "http",
+      "url": "https://onmunseo.kr/mcp/hwpx"
+    }
+  }
+}
+```
+
+To send a key as a header without writing it in the file, let VS Code ask for it on first start:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "on-key",
+      "description": "On 문서 key",
+      "password": true
+    }
+  ],
+  "servers": {
+    "on-hwpx": {
+      "type": "http",
+      "url": "https://onmunseo.kr/mcp/hwpx",
+      "headers": {
+        "Authorization": "Bearer ${input:on-key}"
+      }
+    }
+  }
+}
+```
+
+### Try it with curl
+
+List the tools (add `-H "Authorization: Bearer <key>"` if you have a key):
+
+```bash
+curl -s https://onmunseo.kr/mcp/hwpx \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Call `on_write` — sending the request from a file keeps quotes and line breaks intact:
+
+```bash
+cat > call.json <<'EOF'
+{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "on_write", "arguments": {"markdown": "# ○○ 회의 메모\n\n- 일시: 2026. 12. 1.(화) 14:00\n- 장소: ○○ 회의실\n"}}}
+EOF
+curl -s https://onmunseo.kr/mcp/hwpx \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  --data-binary @call.json
+```
+
+The reply had a one-page HWPX (7,225 bytes), `check.same: true` and a 15-minute link in `file.url` (2026-11-26, guest). The answer is the text in `result.content`. The server is stateless (Streamable HTTP, POST), so a single `tools/call` works without `initialize`. Opening the URL in a browser shows a short guide page.
+
+## Examples
+
+| If you say | This tool |
+|---|---|
+| “Turn this memo into an HWP file” | `on_write` |
+| “(attaching a form) Which blanks does this form have?” | `on_fields` |
+| “Fill in the name as 홍길동 and today’s date” | `on_fill` |
+| “Convert this Word file to HWPX” | `on_to_hwpx` (key) |
+| “Show me what page 3 looks like” | `on_pages` (key) |
+
+The AI decides which tool to call; these are typical cases.
+
+## Measured results
+
+| What | Test set | Result | Build · date · machine |
+|---|---|---|---|
+| Rendering (the engine behind page images and PDF) | 1,470 complex public documents (12 ministries and agencies), against the Hancom PDF of the same post | same page count as Hancom 1,454 (98.91%) · no text missing 1,340 (91.16%) · heading-size text missing 1 | On 한글엔진 2.2.1 · Windows i7-14700 · 2026-11-23 |
+| Same | 1,996 government press releases | same page count 1,982 (99.30%) · no text missing 1,966 (98.50%) · heading-size text missing 0 | 2.2.1 · iMac M1 · 2026-11-23 |
+| Same | 3,432 statute annexes | same page count 3,375 (98.34%) · no text missing 3,398 (99.01%) · heading-size text missing 1 | 2.1.9 · Windows i7-14700 · 2026-11-22 |
+| Open and save (engine) | 6,821 public HWP/HWPX documents (55,180 pages): open → save as HWPX → reopen | save failures 0 · hangs 0 · could not open 58 (13 encrypted · 42 old HWP 3.0 · 3 not really HWP) | 2.1.6 · MacBook · 2026-11-19 |
+
+<sub>All values were measured by us. The reference is the PDF that each agency posted, made with Hancom Hangul’s “Save as PDF”; “same as Hancom” only means it matches that PDF — not certification or partnership. Rendering was measured in editor-view mode with the On폭 fonts. 2.2.1, 2.1.9 and 2.1.6 are the builds used for measuring; since 2026-11-26 the live engine is 2.2.3 (not re-measured yet). `on_write` and `on_fill` have no separate score yet; instead every result includes `check`, a read-back of the file. Definitions are in the [measurement notes](https://github.com/on-munseo/on-munseo.github.io/blob/main/docs/benchmark.md#3-그리기--한글을-한컴과-같은-자리에) (Korean).</sub>
+
+Weak spots: some text still goes missing — in 130 of the 1,470 complex documents part of the text does not show as it does in Hancom. Converting PDF or Office files with `on_to_hwpx` moves text and tables only, not images or font styles.
+
+## Guest and key
+
+|  | Guest (no key) | Key |
+|---|---|---|
+| How to connect | Add the URL with no authentication | Enter the key on the On 문서 sign-in page (OAuth), or send `Authorization: Bearer <key>` |
+| Tools at this endpoint | 3 | 8 |
+| Daily quota | 50 calls a day and 6 a minute per internet address (IP), counted across all On 문서 endpoints and the web editor. When the shared guest quota for the day runs out, guest access closes until midnight Korea time | A daily quota and concurrency limit set per key |
+| Size | 6 MB per request (base64 included) | 25 MB per file |
+| Needs a key | — | `on_to_hwpx`, `on_pdf`, `on_pages`, `on_render_pages`, `on_stamp` |
+
+- To get a key, write to `onmunseo.key [at] gmail.com` (subject “On 문서 열쇠 신청”), with what you will use it for and which bundle you need (e.g. On HWPX 만들기).
+- A wrong or revoked key gives **401**; a bundle that is not in your key gives **403**. Too many calls in a short time give “too many requests” (429) — wait about a minute.
+- Never append the key to the URL; it would end up in chat and access logs.
+
+## Safety
+
+1. **Nothing is kept.** Documents and text you send are handled in server memory only and discarded when done. No document files are stored; the access log holds only the key alias, tool name, request size, time taken and success (no contents, no file names).
+2. **Rule-based, no AI.** Nothing that is not in the draft is added, and each file is read back and compared with the draft.
+3. **Send only public documents or your own.** Do not upload internal documents of your organisation. Documents with a written security marking (such as “대외비”, confidential) are not returned (except for keys specially allowed to).
+4. **Safety limits stay on.** Size limits against attacks such as zip bombs, and refusal of distribution-only documents, are never lifted for convenience.
+5. **Result files last 15 minutes.** Files are returned as links that work for 15 minutes.
+
+Report security problems as described in [SECURITY.md](SECURITY.md).
+
+## Good to know
+
+- **This is a free trial service.** Features, quotas and URLs may change or stop. Changes are noted in [CHANGELOG.md](CHANGELOG.md).
+- **Results are for reference.** Have a person check them before approval.
+- This server does not write .hwp (even with `as=hwp` it returns HWPX with a note). Open the HWPX in Hancom Hangul and save it as .hwp if needed.
+- Internet only — it cannot be used from closed government networks.
+- Menus differ by app and version, so screens may not match the steps above. If something fails, see [SUPPORT.md](SUPPORT.md).
+
+## Terms, privacy and notices
+
+- Bulk collection of results and use of results to train other AI models are not allowed. Automated abuse (several keys to get around limits, non-stop calls, scraping results) leads to the key being cut off without notice. Extracting or reverse-engineering the engine, rules or code is not permitted.
+- Summary: [terms in the MCP guide](https://github.com/on-munseo/on-munseo.github.io/blob/main/MCP.md#5-이용-조건약관-요약) (Korean). Full text: [terms of use](https://onmunseo.kr/terms) and [privacy policy](https://onmunseo.kr/privacy) (Korean).
+- “Hangul”, “Hancom”, “HWP” and “HWPX” are trademarks or registered trademarks of Hancom Inc. On 문서 is an independent service with no affiliation, sponsorship or endorsement by Hancom Inc.
+- Claude, ChatGPT, Cursor, VS Code and other names belong to their owners and are used only to explain how to connect. Full notices: [notices in the MCP guide](https://github.com/on-munseo/on-munseo.github.io/blob/main/MCP.md#고지) (Korean).
+
+## Glossary
+
+- **MCP** — Model Context Protocol, an open standard for AI tools to call outside tools. Add this URL as an MCP server and the AI calls these tools inside the chat.
+- **Remote MCP server** — An MCP server reached over the internet; nothing to install on your computer.
+- **Bundle endpoint** — A URL that carries one On 문서 feature set (`/mcp/text` and so on). Everything is at `/mcp`.
+- **Key (열쇠)** — The access value issued by On 문서, with a daily quota and a set of bundles. Keep it secret.
+- **Guest (손님)** — Use without a key: some tools and a small daily quota, right away.
+- **OAuth (sign-in page)** — You enter the key on the On 문서 sign-in page when connecting; the app receives a separate pass instead of the key.
+- **HWPX** — The XML format of Korean Hangul documents (KS X 6101 OWPML); .hwp is the older format.
+- **base64** — A way of writing a file as text, used to put a file inside JSON.
+- **Upload link (15 minutes)** — Uploading a file on the On 문서 web ([onmunseo.kr/start](https://onmunseo.kr/start)) gives a link that works for 15 minutes; pass it as `file_url` from AI chats that cannot send files.
+- **Field (누름틀)** — A fill-in box built into an HWP form; `on_fields` finds it with its name.
+- **Page image** — One page of the document drawn as a PNG, so the AI can see the layout.
+
+## Other On 문서 bundles
+
+| Product | Repository | Endpoint (after `https://onmunseo.kr`) |
+|---|---|---|
+| **On 문서 (all)** | [on-munseo.github.io](https://github.com/on-munseo/on-munseo.github.io) — web editor and every MCP tool | `/mcp` |
+| On 글꺼내기 | [on-text](https://github.com/on-munseo/on-text) | `/mcp/text` |
+| On 결재점검 | [on-check](https://github.com/on-munseo/on-check) | `/mcp/check` |
+| On 개인정보 가리기 | [on-mask](https://github.com/on-munseo/on-mask) | `/mcp/mask` |
+| On HWPX 만들기 | this repository | `/mcp/hwpx` |
+| On 공문서 쓰기 | [on-gov](https://github.com/on-munseo/on-gov) | `/mcp/gov` |
+| On 글 다듬기 | [on-tidy](https://github.com/on-munseo/on-tidy) | `/mcp/tidy` |
+| On 근거 | [on-geungeo](https://github.com/on-munseo/on-geungeo) | `/mcp/law` |
+| On폭 글꼴 (fonts) | [napurrin/onpok-fonts](https://github.com/napurrin/onpok-fonts) — free fonts (SIL OFL 1.1) | — |
+
+## License
+
+Text is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); configuration files (`server.json`, `.claude-plugin/`, `plugin/`) are MIT. The names “On 문서” and “On HWPX 만들기” and the logo are not covered by these licenses. The engine and server code of the service are not in this repository and are not public. See [LICENSE](LICENSE).
+
+---
+
+Made by [napurrin](https://github.com/napurrin), who builds and maintains it alone.
