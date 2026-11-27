@@ -10,8 +10,30 @@ A remote MCP server that writes Korean HWPX files from Markdown, fills HWP/HWPX 
 
 </div>
 
+Turns Markdown into a plain Korean document file (HWPX) (`on_write`), and finds and fills the blanks of HWP/HWPX forms (`on_fields`, `on_fill`). With a key it also converts other documents to HWPX (`on_to_hwpx`), makes PDFs and page images with nearly the same page breaks as the Hancom word processor (`on_pdf`, `on_pages`, `on_render_pages`), and places a seal image on the “(인)” (seal) spot of a form (`on_stamp`). Output is HWPX only — if you need .hwp, open the HWPX in Hancom Hangul and use “Save As”. Government-style reports, plans and press releases are made by [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
+
+This repository holds only the setup guide and configuration files (including one small plugin launcher) (there is no web page here — to use a screen, open the [On 문서 web editor](https://onmunseo.kr/app/)). The engine and server code of the service are not public. The service and its tools speak Korean.
+
+- **Built on:** On 한글엔진 is our set of fixes on top of the open-source engine rhwp (MIT).
+- Opening 6,821 public documents, saving them as HWPX and reopening them: 0 save failures, 0 hangs (58 could not be opened — passwords, broken old files, etc., 2026-11-19).
+- Government-style files made with `on_write_gov` scored 100 on all 30 of our tasks when opened in Hancom Office Hangul 2024 (2026-11-25 — see [On 공문서 쓰기](https://github.com/on-munseo/on-gov)).
+- **Where documents go:** documents sent to this address are processed only in memory on the On 문서 server (a data centre in Korea) and discarded afterwards; they are not sent to any outside AI company. Send only public documents or your own to this server-side address; handle internal documents of your organisation with the browser-only features of the [web editor](https://onmunseo.kr/app/) (open, edit and save HWP/HWPX, the pre-approval check, masking personal data) — attachment text extraction, OCR and HWPX creation in the web editor still go through the server.
+
+**Jump to:** [Why](#in-short--why-use-it) · [Install](#installation-guide-for-people-and-ai-assistants) · [Measured results](#measured-results) · [Tools](#what-it-does) · [Connect](#connect) · [Examples](#examples) · [Guest and key](#guest-and-key) · [Safety](#safety) · [Good to know](#good-to-know) · [Comparisons (reference)](#measurements-and-comparisons-reference)
+
+## In short — why use it
+
+| Common pain | With On HWPX 만들기 |
+|---|---|
+| An HWP file made by an AI will not open in Hancom, or opens as a blank page | The HWPX is written by the On 한글엔진 engine, then read back; the result includes `check` — whether the text and tables survived |
+| You fill in the blanks of a fixed form (application, register) by hand | `on_fields` finds the blanks (fields, labelled cells, date spots) and `on_fill` fills them — everything else stays as it was |
+| The AI cannot see how a Korean document looks | Page images with nearly the same page and line breaks as Hancom (`on_pages`, `on_render_pages`, key holders) |
+| You need a PDF on a PC without Hancom | `on_pdf` makes a PDF with selectable text and nearly the same page breaks (key holders) |
+
+**When you do not need it:** If you have the Hancom word processor and the document is short, writing it yourself is the most accurate. For report or plan styles, use [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
+
 <!-- ai-install -->
-## For AI assistants — installing this repository
+## Installation guide (for people and AI assistants)
 
 There are three paths; **start with ①**. None needs a key or sign-in. The tools of this repository (On HWPX 만들기 — making HWPX files and filling forms) are in ① the local edition (the npm package `on-munseo-local` by the same maker, on-munseo — see the checks below) — when simply asked to install, register ①. `plugin/` (the Claude Code plugin) in this repository adds ①, and `server.json` (for the official MCP registry) lists ③, the server edition of this bundle.
 
@@ -64,37 +86,18 @@ The tools do not attach to the conversation that registered them. When done, tel
 
 <!-- ai-install -->
 
-Turns Markdown into a plain Korean document file (HWPX) (`on_write`), and finds and fills the blanks of HWP/HWPX forms (`on_fields`, `on_fill`). With a key it also converts other documents to HWPX (`on_to_hwpx`), makes PDFs and page images with nearly the same page breaks as the Hancom word processor (`on_pdf`, `on_pages`, `on_render_pages`), and places a seal image on the “(인)” (seal) spot of a form (`on_stamp`). Output is HWPX only — if you need .hwp, open the HWPX in Hancom Hangul and use “Save As”. Government-style reports, plans and press releases are made by [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
+## Measured results
 
-This repository holds only the setup guide and configuration files (including one small plugin launcher) (there is no web page here — to use a screen, open the [On 문서 web editor](https://onmunseo.kr/app/)). The engine and server code of the service are not public. The service and its tools speak Korean.
+| What | Test set | Result | Build · date · machine |
+|---|---|---|---|
+| Rendering (the engine behind page images and PDF) | 1,470 complex public documents (12 ministries and agencies), against the Hancom PDF of the same post | same page count as Hancom 1,454 (98.91%) · no text missing 1,340 (91.16%) · heading-size text missing 1 | On 한글엔진 2.2.1 · Windows i7-14700 · 2026-11-23 |
+| Same | 1,996 government press releases | same page count 1,982 (99.30%) · no text missing 1,966 (98.50%) · heading-size text missing 0 | 2.2.1 · iMac M1 · 2026-11-23 |
+| Same | 3,432 statute annexes | same page count 3,375 (98.34%) · no text missing 3,398 (99.01%) · heading-size text missing 1 | 2.1.9 · Windows i7-14700 · 2026-11-22 |
+| Open and save (engine) | 6,821 public HWP/HWPX documents (55,180 pages): open → save as HWPX → reopen | save failures 0 · hangs 0 · could not open 58 (13 encrypted · 42 old HWP 3.0 · 3 not really HWP) | 2.1.6 · MacBook · 2026-11-19 |
 
-## Comparing with other tools
+<sub>All values were measured by us. The reference is the PDF that each agency posted, made with Hancom Hangul’s “Save as PDF”; “same as Hancom” only means it matches that PDF — not certification or partnership. Rendering was measured in editor-view mode with the On폭 fonts. 2.2.1, 2.1.9 and 2.1.6 are the builds used for measuring; since 2026-11-26 the live engine is 2.2.3 (not re-measured yet). `on_write` and `on_fill` have no separate score yet; instead every result includes `check`, a read-back of the file. Definitions are in the [measurement notes](https://github.com/on-munseo/on-munseo.github.io/blob/main/docs/benchmark.md#3-그리기--한글을-한컴과-같은-자리에) (Korean).</sub>
 
-Measured by us on the same documents with the same scorer — not an official ranking. Versions, conditions and definitions are in the [benchmark notes](https://github.com/on-munseo/on-munseo.github.io/blob/main/docs/benchmark.md) (Korean).
-
-| Same conditions as HWP editors/engines (rhwp family) | On 한글엔진 2.2.1 | Base engine rhwp v0.9.0 |
-|---|---|---|
-| 1,470 complex public documents — same page count as the Hancom PDF | 1,454 | 1,410 |
-| Same — documents with some text missing | 130 | 229 |
-| Same — documents with heading-size text missing | 1 | 55 |
-
-- On 한글엔진 is our set of fixes on top of the open-source engine rhwp (MIT) (same measurer, Windows PC, 2026-11-22~23).
-- Opening 6,821 public documents, saving them as HWPX and reopening them: 0 save failures, 0 hangs (58 could not be opened — passwords, broken old files, etc., 2026-11-19).
-- Government-style files made with `on_write_gov` scored 100 on all 30 of our tasks when opened in Hancom Office Hangul 2024 (2026-11-25 — see [On 공문서 쓰기](https://github.com/on-munseo/on-gov)).
-- **Where documents go:** documents sent to this address are processed only in memory on the On 문서 server (a data centre in Korea) and discarded afterwards; they are not sent to any outside AI company. Send only public documents or your own to this server-side address; handle internal documents of your organisation with the browser-only features of the [web editor](https://onmunseo.kr/app/) (open, edit and save HWP/HWPX, the pre-approval check, masking personal data) — attachment text extraction, OCR and HWPX creation in the web editor still go through the server.
-
-**Jump to:** [Comparing](#comparing-with-other-tools) · [Why](#in-short--why-use-it) · [Tools](#what-it-does) · [Connect](#connect) · [Examples](#examples) · [Measured results](#measured-results) · [Guest and key](#guest-and-key) · [Safety](#safety) · [Good to know](#good-to-know)
-
-## In short — why use it
-
-| Common pain | With On HWPX 만들기 |
-|---|---|
-| An HWP file made by an AI will not open in Hancom, or opens as a blank page | The HWPX is written by the On 한글엔진 engine, then read back; the result includes `check` — whether the text and tables survived |
-| You fill in the blanks of a fixed form (application, register) by hand | `on_fields` finds the blanks (fields, labelled cells, date spots) and `on_fill` fills them — everything else stays as it was |
-| The AI cannot see how a Korean document looks | Page images with nearly the same page and line breaks as Hancom (`on_pages`, `on_render_pages`, key holders) |
-| You need a PDF on a PC without Hancom | `on_pdf` makes a PDF with selectable text and nearly the same page breaks (key holders) |
-
-**When you do not need it:** If you have the Hancom word processor and the document is short, writing it yourself is the most accurate. For report or plan styles, use [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
+Weak spots: some text still goes missing — in 130 of the 1,470 complex documents part of the text does not show as it does in Hancom. Converting PDF or Office files with `on_to_hwpx` moves text and tables only, not images or font styles.
 
 ## What it does
 
@@ -114,7 +117,7 @@ Measured by us on the same documents with the same scorer — not an official ra
 
 ## Connect
 
-Of the three paths at the top ([For AI assistants](#for-ai-assistants--installing-this-repository): ① local edition · ② pair address · ③ server edition), this section details ③, the server edition of this bundle, for each tool.
+Of the three paths in the [installation guide](#installation-guide-for-people-and-ai-assistants) above (① local edition · ② pair address · ③ server edition), this section details ③, the server edition of this bundle, for each tool.
 
 **Claude Code** — one line in the terminal (`-s user` makes it available in every folder):
 
@@ -272,19 +275,6 @@ The reply had a one-page HWPX (7,225 bytes), `check.same: true` and a 15-minute 
 
 The AI decides which tool to call; these are typical cases.
 
-## Measured results
-
-| What | Test set | Result | Build · date · machine |
-|---|---|---|---|
-| Rendering (the engine behind page images and PDF) | 1,470 complex public documents (12 ministries and agencies), against the Hancom PDF of the same post | same page count as Hancom 1,454 (98.91%) · no text missing 1,340 (91.16%) · heading-size text missing 1 | On 한글엔진 2.2.1 · Windows i7-14700 · 2026-11-23 |
-| Same | 1,996 government press releases | same page count 1,982 (99.30%) · no text missing 1,966 (98.50%) · heading-size text missing 0 | 2.2.1 · iMac M1 · 2026-11-23 |
-| Same | 3,432 statute annexes | same page count 3,375 (98.34%) · no text missing 3,398 (99.01%) · heading-size text missing 1 | 2.1.9 · Windows i7-14700 · 2026-11-22 |
-| Open and save (engine) | 6,821 public HWP/HWPX documents (55,180 pages): open → save as HWPX → reopen | save failures 0 · hangs 0 · could not open 58 (13 encrypted · 42 old HWP 3.0 · 3 not really HWP) | 2.1.6 · MacBook · 2026-11-19 |
-
-<sub>All values were measured by us. The reference is the PDF that each agency posted, made with Hancom Hangul’s “Save as PDF”; “same as Hancom” only means it matches that PDF — not certification or partnership. Rendering was measured in editor-view mode with the On폭 fonts. 2.2.1, 2.1.9 and 2.1.6 are the builds used for measuring; since 2026-11-26 the live engine is 2.2.3 (not re-measured yet). `on_write` and `on_fill` have no separate score yet; instead every result includes `check`, a read-back of the file. Definitions are in the [measurement notes](https://github.com/on-munseo/on-munseo.github.io/blob/main/docs/benchmark.md#3-그리기--한글을-한컴과-같은-자리에) (Korean).</sub>
-
-Weak spots: some text still goes missing — in 130 of the 1,470 complex documents part of the text does not show as it does in Hancom. Converting PDF or Office files with `on_to_hwpx` moves text and tables only, not images or font styles.
-
 ## Guest and key
 
 |  | Guest (no key) | Key |
@@ -351,6 +341,18 @@ Report security problems as described in [SECURITY.md](SECURITY.md).
 | On 글 다듬기 | [on-tidy](https://github.com/on-munseo/on-tidy) | `/mcp/tidy` |
 | On 근거 | [on-geungeo](https://github.com/on-munseo/on-geungeo) | `/mcp/law` |
 | On폭 글꼴 (fonts) | [napurrin/onpok-fonts](https://github.com/napurrin/onpok-fonts) — free fonts (SIL OFL 1.1) · not needed for the MCP install (optional) | — |
+
+## Measurements and comparisons (reference)
+
+Measured by us on the same documents with the same scorer — not an official ranking. Versions, conditions and definitions are in the [benchmark notes](https://github.com/on-munseo/on-munseo.github.io/blob/main/docs/benchmark.md) (Korean). Values for this bundle alone are in [Measured results](#measured-results) above.
+
+| Same conditions as HWP editors/engines (rhwp family) | On 한글엔진 2.2.1 | Base engine rhwp v0.9.0 |
+|---|---|---|
+| 1,470 complex public documents — same page count as the Hancom PDF | 1,454 | 1,410 |
+| Same — documents with some text missing | 130 | 229 |
+| Same — documents with heading-size text missing | 1 | 55 |
+
+- Measured with the same measurer on a Windows PC (2026-11-22~23). The comparison is with the original release of rhwp (MIT), the open-source engine On 한글엔진 is built on.
 
 ## License
 
