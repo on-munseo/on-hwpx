@@ -5,6 +5,10 @@
   "description": "Create Korean HWPX files from Markdown, fill HWP/HWPX forms, render pages and PDFs",
   "version": "1.0.0",
   "websiteUrl": "https://github.com/on-munseo/on-hwpx",
+  "repository": {
+    "url": "https://github.com/on-munseo/on-hwpx",
+    "source": "github"
+  },
   "remotes": [
     {
       "type": "streamable-http",

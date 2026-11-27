@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "on-hwpx",
-  "description": "On HWPX 만들기 — 마크다운으로 한글(HWPX) 파일을 만들고, 서식을 채우고, 쪽 그림·PDF 를 만드는 원격 MCP 서버 연결 꾸러미",
+  "description": "On HWPX 만들기 — 내 PC 판(npm on-munseo-local) 을 붙이는 Claude Code 플러그인 꾸러미",
   "owner": {
     "name": "On 문서",
     "url": "https://github.com/on-munseo"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "on-hwpx",
-      "description": "On HWPX 만들기 원격 MCP(https://onmunseo.kr/mcp/hwpx) 연결 — 마크다운으로 한글(HWPX) 파일을 만들고, 서식을 채우고, 쪽 그림·PDF 를 만드는 원격 MCP 서버",
+      "description": "On HWPX 만들기(한글(HWPX) 파일 만들기·서식 채우기) — 내 PC 판(npm on-munseo-local, 문서가 이 컴퓨터 밖으로 안 감), Node.js 20 이상",
       "author": {
         "name": "On 문서"
       },

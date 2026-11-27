@@ -13,7 +13,7 @@ A remote MCP server that writes Korean HWPX files from Markdown, fills HWP/HWPX 
 <!-- ai-install -->
 ## For AI assistants — installing this repository
 
-There are three paths; **start with ①**. None needs a key or sign-in. The tools of this repository (On HWPX 만들기 — making HWPX files and filling forms) are in ① the local edition (the npm package `on-munseo-local` by the same maker, on-munseo — see the checks below) — when simply asked to install, register ①. `plugin/` and `server.json` in this repository are the settings for ③, the server edition of this bundle.
+There are three paths; **start with ①**. None needs a key or sign-in. The tools of this repository (On HWPX 만들기 — making HWPX files and filling forms) are in ① the local edition (the npm package `on-munseo-local` by the same maker, on-munseo — see the checks below) — when simply asked to install, register ①. `plugin/` (the Claude Code plugin) in this repository adds ①, and `server.json` (for the official MCP registry) lists ③, the server edition of this bundle.
 
 **① Local edition — documents never leave this computer (first).** Extracts text, masks personal data and runs pre-approval checks, and writes government-style HWPX, makes HWPX files and tidies text, on this computer. The program does not use the internet (check with `on_local_info` after installing — npx asking the npm registry for a newer version at start-up is npx itself; to avoid even that, `npm install -g on-munseo-local` and register the command `on-munseo-local`). Needs Node.js 20+.
 - **Only the AI tool in use** (what an assistant should run — other tools' settings are left alone)
@@ -65,7 +65,7 @@ The tools do not attach to the conversation that registered them. When done, tel
 
 Turns Markdown into a plain Korean document file (HWPX) (`on_write`), and finds and fills the blanks of HWP/HWPX forms (`on_fields`, `on_fill`). With a key it also converts other documents to HWPX (`on_to_hwpx`), makes PDFs and page images with nearly the same page breaks as the Hancom word processor (`on_pdf`, `on_pages`, `on_render_pages`), and places a seal image on the “(인)” (seal) spot of a form (`on_stamp`). Output is HWPX only — if you need .hwp, open the HWPX in Hancom Hangul and use “Save As”. Government-style reports, plans and press releases are made by [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
 
-This repository holds only the setup guide and configuration files (there is no web page here — to use a screen, open the [On 문서 web editor](https://onmunseo.kr/app/)). The engine and server code of the service are not public. The service and its tools speak Korean.
+This repository holds only the setup guide and configuration files (including one small plugin launcher) (there is no web page here — to use a screen, open the [On 문서 web editor](https://onmunseo.kr/app/)). The engine and server code of the service are not public. The service and its tools speak Korean.
 
 ## Comparing with other tools
 
@@ -121,7 +121,7 @@ Of the three paths at the top ([For AI assistants](#for-ai-assistants--installin
 claude mcp add --transport http -s user on-hwpx https://onmunseo.kr/mcp/hwpx
 ```
 
-**Claude Code plugin** — one line (Claude Code 2.1.275 or later):
+**Claude Code plugin** — adds ① the local edition (Node.js 20+; works on Windows too — the small launcher `plugin/run-local.mjs` starts npx). One line (Claude Code 2.1.275 or later):
 
 ```bash
 claude plugin install on-hwpx --marketplace on-munseo/on-hwpx

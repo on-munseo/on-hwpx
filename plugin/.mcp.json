@@ -1,8 +1,10 @@
 {
   "mcpServers": {
-    "on-hwpx": {
-      "type": "http",
-      "url": "https://onmunseo.kr/mcp/hwpx"
+    "on-local": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/run-local.mjs"
+      ]
     }
   }
 }
