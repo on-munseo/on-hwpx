@@ -10,7 +10,7 @@ A remote MCP server that writes Korean HWPX files from Markdown, fills HWP/HWPX 
 
 </div>
 
-Turns Markdown into a plain Korean document file (HWPX) (`on_write`), and finds and fills the blanks of HWP/HWPX forms (`on_fields`, `on_fill`). With a key it also converts other documents to HWPX (`on_to_hwpx`), makes PDFs and page images with nearly the same page breaks as the Hancom word processor (`on_pdf`, `on_pages`, `on_render_pages`), and places a seal image on the “(인)” (seal) spot of a form (`on_stamp`). Output is HWPX only — if you need .hwp, open the HWPX in Hancom Hangul and use “Save As”. Government-style reports, plans and press releases are made by [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
+Turns Markdown into a plain Korean document file (HWPX) (`on_write`), and finds and fills the blanks of HWP/HWPX forms (`on_fields`, `on_fill`). With a key it also converts other documents to HWPX (`on_to_hwpx`), makes PDFs and page images with nearly the same page breaks as the Hancom word processor (`on_pdf`, `on_pages`, `on_render_pages`), and places a seal image on the “(인)” (seal) spot of a form (`on_stamp`). For an original .hwp form, `on_fill` returns both HWPX and .hwp after verification. Other tools, including `on_write` and `on_to_hwpx`, return Korean document files as HWPX. Government-style reports, plans and press releases are made by [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
 
 This repository holds only the setup guide and configuration files (including one small plugin launcher) (there is no web page here — to use a screen, open the [On 문서 web editor](https://onmunseo.kr/app/)). The engine and server code of the service are not public. The service and its tools speak Korean.
 
@@ -36,6 +36,8 @@ This repository holds only the setup guide and configuration files (including on
 ## Installation guide (for people and AI assistants)
 
 There are three paths; **start with ①**. None needs a key or sign-in. The tools of this repository (On HWPX 만들기 — making HWPX files and filling forms) are in ① the local edition (the npm package `on-munseo-local` by the same maker, on-munseo — see the checks below) — when simply asked to install, register ①. `plugin/` (the Claude Code plugin) in this repository adds ①, and `server.json` (for the official MCP registry) lists ③, the server edition of this bundle.
+
+Feature descriptions cover the 0.3.2 bundle. npm latest is still 0.3.1, so installation commands, version pins and verification details remain at 0.3.1.
 
 **① Local edition — documents never leave this computer (first).** Extracts text, compares two versions (old/new table), finds and masks personal data and runs pre-approval checks, and writes government-style HWPX, fills forms, makes HWPX files and tidies text, on this computer. The program does not use the internet (check with `on_local_info` after installing — npx asking the npm registry for a newer version at start-up is npx itself; to avoid even that, `npm install -g on-munseo-local` and register the command `on-munseo-local`). Needs Node.js 20+.
 - **Only the AI tool in use** (what an assistant should run — other tools' settings are left alone)
@@ -94,8 +96,9 @@ The tools do not attach to the conversation that registered them. When done, tel
 | Same | 1,996 government press releases | same page count 1,982 (99.30%) · no text missing 1,966 (98.50%) · heading-size text missing 0 | 2.2.1 · iMac M1 · 2026-11-23 |
 | Same | 3,432 statute annexes | same page count 3,375 (98.34%) · no text missing 3,398 (99.01%) · heading-size text missing 1 | 2.1.9 · Windows i7-14700 · 2026-11-22 |
 | Open and save (engine) | 6,821 public HWP/HWPX documents (55,180 pages): open → save as HWPX → reopen | save failures 0 · hangs 0 · could not open 58 (13 encrypted · 42 old HWP 3.0 · 3 not really HWP) | 2.1.6 · MacBook · 2026-11-19 |
+| .hwp output from form filling (`on_fill`) | 48 forms with fillable fields out of 80 statutory forms | All 48 returned as .hwp; text read back matched the filled text | 0.3.2 bundle · 2026-11-28 |
 
-<sub>All values were measured by us. The reference is the PDF that each agency posted, made with Hancom Hangul’s “Save as PDF”; “same as Hancom” only means it matches that PDF — not certification or partnership. Rendering was measured in editor-view mode with the On폭 fonts. 2.2.1, 2.1.9 and 2.1.6 are the builds used for measuring; since 2026-11-26 the live engine is 2.2.3 (not re-measured yet). `on_write` and `on_fill` have no separate score yet; instead every result includes `check`, a read-back of the file. Definitions are in the [measurement notes](https://github.com/on-munseo/on-munseo.github.io/blob/main/docs/benchmark.md#3-그리기--한글을-한컴과-같은-자리에) (Korean).</sub>
+<sub>All values were measured by us. For rendering, the reference is the PDF that each agency posted, made with Hancom Hangul’s “Save as PDF”; “same as Hancom” only means it matches that PDF — not certification or partnership. Rendering was measured in editor-view mode with the On폭 fonts. 2.2.1, 2.1.9 and 2.1.6 are the builds used for measuring; as of 2026-11-28, the trial and local editions use engine 2.2.4 (2.2.3 plus five page-break fixes; the rendering measurements above have not been repeated with 2.2.4). `on_write` has no separate score yet; every `on_write` and `on_fill` result includes `check`, a read-back comparison of the file. Definitions are in the [measurement notes](https://github.com/on-munseo/on-munseo.github.io/blob/main/docs/benchmark.md#3-그리기--한글을-한컴과-같은-자리에) (Korean).</sub>
 
 Weak spots: some text still goes missing — in 130 of the 1,470 complex documents part of the text does not show as it does in Hancom. Converting PDF or Office files with `on_to_hwpx` moves text and tables only, not images or font styles.
 
@@ -105,7 +108,7 @@ Weak spots: some text still goes missing — in 130 of the 1,470 complex documen
 |---|---|---|
 | `on_write` | Markdown (headings, paragraphs, bold, bullets, numbering, Korean bullet style, tables, HTML tables, links, page breaks) to a plain HWPX. A draft that looks official is laid out in government style and marked `auto_style` (`plain: true` keeps it plain). Returns `check` (read-back comparison) and page count | yes |
 | `on_fields` | Finds the blanks of an HWP/HWPX form (fields, labelled cells, signature spots, date spots, check boxes) and lists their `key`s | yes |
-| `on_fill` | Fills a form with `values` (name: value) and `checks` (boxes to tick); everything else stays byte-for-byte; output is HWPX | yes |
+| `on_fill` | Fills a form with `values` (name: value), `checks` (boxes to tick), `replace` and `cells`. For .hwp forms, returns HWPX and .hwp after verification (`as` defaults to `both`; `as: "hwpx"` returns HWPX only). .hwpx forms always return HWPX only | yes |
 | `on_to_hwpx` | Old .hwp keeps its layout; PDF, Word, Excel, PowerPoint and .hml are rebuilt from the extracted text and tables | key |
 | `on_pdf` | A PDF with selectable text and nearly the same page and line breaks as Hancom | key |
 | `on_pages` | Chosen pages (up to 4) as PNG images | key |
@@ -114,6 +117,7 @@ Weak spots: some text still goes missing — in 130 of the 1,470 complex documen
 
 - The 3 guest tools were checked on 2026-11-26 by calling `tools/list` on the live server as a guest.
 - Markdown up to 300,000 characters, tables up to 1,000 rows and 50 columns; `on_fill` up to 500 values of 5,000 characters each. Download links last 15 minutes.
+- For .hwp output, `on_fill` replaces only changed paragraphs in the original; other records (document information and images) keep their original bytes. When the body changes, preview text is updated and the preview image is replaced with a blank image. The .hwp is returned only if its text, read back, matches the filled text. If this check fails or cannot be completed (for example, distribution-only, encrypted or large files), only HWPX is returned, with the reason.
 
 ## Connect
 
@@ -303,7 +307,7 @@ Report security problems as described in [SECURITY.md](SECURITY.md).
 
 - **This is a free trial service.** Features, quotas and URLs may change or stop. Changes are noted in [CHANGELOG.md](CHANGELOG.md).
 - **Results are for reference.** Have a person check them before approval.
-- This server does not write .hwp (even with `as=hwp` it returns HWPX with a note). Open the HWPX in Hancom Hangul and save it as .hwp if needed.
+- .hwp output is available only when `on_fill` fills an original .hwp form. For other tools, including `on_write` and `on_to_hwpx`, open the HWPX in Hancom Hangul and use “Save As” if you need .hwp.
 - Internet only — it cannot be used from closed government networks.
 - Menus differ by app and version, so screens may not match the steps above. If something fails, see [SUPPORT.md](SUPPORT.md).
 
