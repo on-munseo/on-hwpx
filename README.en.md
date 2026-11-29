@@ -8,6 +8,8 @@ A remote MCP server that writes Korean HWPX files from Markdown, fills HWP/HWPX 
 
 `https://onmunseo.kr/mcp/hwpx`
 
+Part of On Document · stars and release news live in the [main repository](https://github.com/on-munseo/on-munseo.github.io)
+
 </div>
 
 Turns Markdown into a plain Korean document file (HWPX) (`on_write`), and finds and fills the blanks of HWP/HWPX forms (`on_fields`, `on_fill`). With a key it also converts other documents to HWPX (`on_to_hwpx`), makes PDFs and page images with nearly the same page breaks as the Hancom word processor (`on_pdf`, `on_pages`, `on_render_pages`), and places a seal image on the “(인)” (seal) spot of a form (`on_stamp`). For an original .hwp form, `on_fill` returns both HWPX and .hwp after verification. Other tools, including `on_write` and `on_to_hwpx`, return Korean document files as HWPX. Government-style reports, plans and press releases are made by [On 공문서 쓰기](https://github.com/on-munseo/on-gov).
