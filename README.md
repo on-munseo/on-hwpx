@@ -8,6 +8,8 @@
 
 `https://onmunseo.kr/mcp/hwpx`
 
+On 문서 묶음의 한 갈래입니다 · 별과 새 소식은 [본 저장소](https://github.com/on-munseo/on-munseo.github.io)에 모읍니다
+
 </div>
 
 마크다운을 꾸밈 없는 일반 한글 문서(HWPX)로 만들고(`on_write`), 서식(.hwp·.hwpx)에서 채울 곳을 찾아 값을 넣습니다(`on_fields`·`on_fill`). 열쇠가 있으면 다른 문서를 HWPX 로 바꾸고(`on_to_hwpx`), 한글과 거의 같은 쪽 나눔으로 PDF·쪽 그림을 만들고(`on_pdf`·`on_pages`·`on_render_pages`), 서식의 「(인)」 자리에 도장을 찍습니다(`on_stamp`). `on_fill` 은 원래 서식이 .hwp 면 검증을 거쳐 HWPX 와 .hwp 를 함께 줍니다. `on_write`·`on_to_hwpx` 등 다른 도구의 한글 파일 결과는 HWPX 입니다. 보고서·계획서·보도자료 같은 공문서 꼴 문서는 [On 공문서 쓰기](https://github.com/on-munseo/on-gov)가 만듭니다.
