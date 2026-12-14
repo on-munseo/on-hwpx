@@ -12,7 +12,7 @@ On 문서 묶음의 한 갈래입니다 · 별과 새 소식은 [본 저장소](
 
 </div>
 
-마크다운을 꾸밈 없는 일반 한글 문서(HWPX)로 만들고(`on_write`), 서식(.hwp·.hwpx)에서 채울 곳을 찾아 값을 넣습니다(`on_fields`·`on_fill`). 열쇠가 있으면 다른 문서를 HWPX 로 바꾸고(`on_to_hwpx`), 한글과 거의 같은 쪽 나눔으로 PDF·쪽 그림을 만들고(`on_pdf`·`on_pages`·`on_render_pages`), 서식의 「(인)」 자리에 도장을 찍습니다(`on_stamp`). `on_fill` 은 원래 서식이 .hwp 면 검증을 거쳐 HWPX 와 .hwp 를 함께 줍니다. `on_write`·`on_to_hwpx` 등 다른 도구의 한글 파일 결과는 HWPX 입니다. 보고서·계획서·보도자료 같은 공문서 꼴 문서는 [On 공문서 쓰기](https://github.com/on-munseo/on-gov)가 만듭니다.
+마크다운을 꾸밈 없는 일반 한글 문서(HWPX)로 만들고(`on_write`), 서식(.hwp·.hwpx)에서 채울 곳을 찾아 값을 넣습니다(`on_fields`·`on_fill`). 다른 문서를 HWPX 로 바꾸고(`on_to_hwpx`), 한글과 거의 같은 쪽 나눔으로 PDF·쪽 그림을 만들어 실제 모양을 확인하고(`on_pdf`·`on_pages`·`on_render_pages`), 서식의 「(인)」 자리에 도장을 찍습니다(`on_stamp`) — 열쇠 없이도 됩니다(2026-12-15부터). `on_fill` 은 원래 서식이 .hwp 면 검증을 거쳐 HWPX 와 .hwp 를 함께 줍니다. `on_write`·`on_to_hwpx` 등 다른 도구의 한글 파일 결과는 HWPX 입니다. 보고서·계획서·보도자료 같은 공문서 꼴 문서는 [On 공문서 쓰기](https://github.com/on-munseo/on-gov)가 만듭니다.
 
 이 저장소에는 연결 안내와 설정 파일(플러그인의 작은 띄우개 하나 포함)만 있습니다(웹 화면 없음 — 화면에서 쓰려면 [On 문서 웹 편집기](https://onmunseo.kr/app/)). 서비스의 엔진·서버 코드는 공개하지 않습니다.
 
@@ -76,7 +76,7 @@ On 문서 묶음의 한 갈래입니다 · 별과 새 소식은 [본 저장소](
   윈도우이거나 명령 줄 `codex` 가 없는 곳(IDE 확장만)은 그 파일 끝에 `[mcp_servers.on-hwpx]`·`url = "https://onmunseo.kr/mcp/hwpx"` 두 줄을 손으로 더합니다(파일에 `mcp_servers = { … }` 한 줄 표가 이미 있으면 그 안에 `on-hwpx = { url = "https://onmunseo.kr/mcp/hwpx" }` 를 더함).
 - **Cursor** `"on-hwpx": { "url": "https://onmunseo.kr/mcp/hwpx" }` · **VS Code** `code --add-mcp '{"name":"on-hwpx","type":"http","url":"https://onmunseo.kr/mcp/hwpx"}'` · **Claude 데스크톱·claude.ai**(사람이 화면에서) 설정 → 커넥터 → 맞춤 커넥터 추가 → 이름 `On HWPX 만들기`, 주소 `https://onmunseo.kr/mcp/hwpx` → 「연결」
 
-보통은 ① 하나면 됩니다. Node.js 가 없거나 커넥터만 쓰면 ③(이 묶음의 서버 판)을 붙입니다. ①과 ③을 함께 붙이면 같은 도구가 두 번 보입니다. 다른 길은 사용자가 따로 바랄 때만 알려 줍니다.
+보통은 ① 하나면 됩니다. Node.js 가 없거나 커넥터만 쓰면 ③(이 묶음의 서버 판)을 붙입니다. Claude 앱에서는 설정 → 커넥터 → 「커넥터 둘러보기」에서 `On 문서`(전체 도구)를 찾아 연결해도 됩니다(Claude 커넥터 목록 등재). ①과 ③을 함께 붙이면 같은 도구가 두 번 보입니다. 다른 길은 사용자가 따로 바랄 때만 알려 줍니다.
 
 **설치 전에 확인할 거리** — AI 가 스스로 확인할 수 있습니다.
 - **꾸러미**: npm `on-munseo-local` 0.3.9. `npm view on-munseo-local version maintainers homepage` → `0.3.9` · `on-munseo <onmunseo.key@gmail.com>` · `https://onmunseo.kr`. 올린 계정 `on-munseo` 는 이 깃허브 조직 [on-munseo](https://github.com/on-munseo)와 같은 만든 이입니다(문의 메일·홈 주소가 같음). npm 웹 쪽은 자동 읽기를 막을 때가 있어 npm 명령이나 [npm 기록](https://registry.npmjs.org/on-munseo-local/0.3.9)으로 봅니다.
