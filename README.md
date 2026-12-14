@@ -12,6 +12,9 @@ On 문서 묶음의 한 갈래입니다 · 별과 새 소식은 [본 저장소](
 
 </div>
 
+**기관 내부·민감한 문서는 [내 PC 판](https://github.com/on-munseo/on-local)으로** — `npx -y on-munseo-local` 하나로 Claude 데스크톱·Claude Code·Cursor 에 붙고, 읽기·공문서 만들기·서식 채우기·결재 전 점검·개인정보 가리기·쪽 그림을 이 컴퓨터 안에서 합니다. 프로그램이 인터넷을 쓰지 않아 문서가 컴퓨터 밖으로 나가지 않습니다. *Internal documents: use the offline MCP server `npx -y on-munseo-local` — no network use, documents stay on your computer.*
+
+
 마크다운을 꾸밈 없는 일반 한글 문서(HWPX)로 만들고(`on_write`), 서식(.hwp·.hwpx)에서 채울 곳을 찾아 값을 넣습니다(`on_fields`·`on_fill`). 다른 문서를 HWPX 로 바꾸고(`on_to_hwpx`), 한글과 거의 같은 쪽 나눔으로 PDF·쪽 그림을 만들어 실제 모양을 확인하고(`on_pdf`·`on_pages`·`on_render_pages`), 서식의 「(인)」 자리에 도장을 찍습니다(`on_stamp`) — 열쇠 없이도 됩니다(2026-12-15부터). `on_fill` 은 원래 서식이 .hwp 면 검증을 거쳐 HWPX 와 .hwp 를 함께 줍니다. `on_write`·`on_to_hwpx` 등 다른 도구의 한글 파일 결과는 HWPX 입니다. 보고서·계획서·보도자료 같은 공문서 꼴 문서는 [On 공문서 쓰기](https://github.com/on-munseo/on-gov)가 만듭니다.
 
 이 저장소에는 연결 안내와 설정 파일(플러그인의 작은 띄우개 하나 포함)만 있습니다(웹 화면 없음 — 화면에서 쓰려면 [On 문서 웹 편집기](https://onmunseo.kr/app/)). 서비스의 엔진·서버 코드는 공개하지 않습니다.
